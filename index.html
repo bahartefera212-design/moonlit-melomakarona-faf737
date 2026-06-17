@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B Pulse Dashboard</title> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>/* Auth Screen Styling */
+.auth-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, #0f172a 80%, #1e1b4b 100%);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+}
+.auth-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 2.5rem;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+}
+.auth-card h2 {
+    font-size: 1.75rem;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+}
+#auth-toggle-link {
+    text-decoration: none;
+    transition: var(--transition);
+}
+#auth-toggle-link:hover {
+    text-shadow: 0 0 8px var(--accent);
+}
+        /* --- Google Fonts & Variables --- */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-gradient: url('myphoto.jpg');
+            --glass-bg: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #d946ef;
+            --card-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --glass-bg: rgba(255, 255, 255, 0.65);
+            --glass-border: rgba(0, 0, 0, 0.08);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #3730a3;
+            --accent: #c026d3;
+        }
+
+        /* --- Basic Resets --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+           body {
+    background-image: linear-gradient(rgba(15, 23, 42, 0.2), rgba(30, 27, 75, 0.4)), url('./myphoto.jpg.png');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: var(--transition);
+}
+
+        /* --- Layout Structure --- */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: var(--transition);
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.85rem 1rem;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--glass-bg);
+            color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-btn.active {
+            border-left: 4px solid var(--primary);
+        }
+
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--card-radius);
+        }
+
+        .main-header {
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .subtext {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .grid-2x2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .grid-3col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card h3 {
+            margin-bottom: 1.25rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .accent-card {
+            border-top: 4px solid var(--accent);
+        }
+
+        .margin-top { margin-top: 1.5rem; }
+        .text-center { text-align: center; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            color: var(--text-main);
+            outline: none;
+            margin-bottom: 0.75rem;
+            transition: var(--transition);
+        }
+
+        input:focus, textarea:focus { border-color: var(--primary); }
+        textarea { resize: vertical; min-height: 100px; }
+
+        .btn {
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-main); }
+        .btn-full { width: 100%; }
+
+        .flex-form { display: flex; gap: 0.5rem; }
+        .flex-form input { margin-bottom: 0; }
+
+        .timer-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin: 1rem 0;
+            color: var(--accent);
+        }
+
+        .progress-bar {
+            background: rgba(0,0,0,0.2);
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .speed-card {
+            background: rgba(0,0,0,0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            text-align: center;
+        }
+        .speed-card:hover { border-color: var(--accent); background: var(--glass-bg); }
+
+        .widget-placeholder {
+            height: 140px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            border: 2px dashed var(--glass-border);
+            border-radius: 8px;
+        }
+
+        ul { list-style: none; }
+        .rows-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(0,0,0,0.1);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .static-list li, .summary-list li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .habit-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+
+        .badges-container { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .badge {
+            background: rgba(217, 70, 239, 0.1);
+            border: 1px solid var(--accent);
+            color: var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            z-index: 1000;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .hidden { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+
+        .tab-content { display: none; animation: fadeIn 0.4s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--glass-border); padding: 1rem; }
+            .nav-menu { flex-direction: row; overflow-x: auto; padding-bottom: 0.5rem; }
+            .nav-btn span, .logo span, #theme-toggle span { display: none; }
+            .main-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+<div id="auth-screen" class="auth-overlay">
+    <div class="auth-card glass">
+        <h2 id="auth-title">Welcome to B Pulse</h2>
+        <p class="subtext" id="auth-subtitle">Create an account to start tracking your productivity.</p>
+        
+        <form id="auth-form" class="margin-top">
+            <input type="email" id="auth-email" placeholder="Your Email Address" required>
+            <input type="password" id="auth-password" placeholder="Password (min 6 characters)" required>
+            <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-full">Sign Up</button>
+        </form>
+        
+        <p class="margin-top text-center subtext">
+            <span id="auth-switch-text">Already have an account?</span> 
+            <a href="#" id="auth-toggle-link" style="color: var(--accent); font-weight: 600;">Log In</a>
+        </p>
+    </div>
+</div>
+    <div id="toast" class="toast hidden"></div>
+
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-graduation-cap"></i> <span>B Pulse</span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="dashboard"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></button>
+                <button class="nav-btn" data-tab="university"><i class="fa-solid fa-university"></i> <span>University</span></button>
+                <button class="nav-btn" data-tab="forex"><i class="fa-solid fa-chart-line"></i> <span>Forex Learning</span></button>
+                <button class="nav-btn" data-tab="video-editing"><i class="fa-solid fa-video"></i> <span>Video Editing</span></button>
+                <button class="nav-btn" data-tab="planner"><i class="fa-solid fa-calendar-days"></i> <span>Daily Planner</span></button>
+                <button class="nav-btn" data-tab="extra"><i class="fa-solid fa-cubes"></i> <span>Extras</span></button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="glass-btn" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; display: flex; gap: 1rem; padding: 0.85rem 1rem;"><i class="fa-solid fa-moon"></i> <span>Theme</span></button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header glass">
+                <div class="greeting-zone">
+                    <h1 id="greeting">Hello, Student!</h1>
+                    <p id="quote" class="subtext">"The secret of getting ahead is getting started."</p>
+                </div>
+                <div class="header-stats">
+                    <div class="stat-badge" style="display:inline-block; margin-right:10px;"><i class="fa-solid fa-fire" style="color:orange;"></i> Streak: <span id="streak-count">5</span> days</div>
+                    <div class="stat-badge" style="display:inline-block;"><i class="fa-solid fa-bolt" style="color:yellow;"></i> Score: <span id="prod-score">85</span></div>
+                </div>
+            </header>
+
+            <section id="dashboard" class="tab-content active">
+                <div class="grid-2x2">
+                    <div class="card glass">
+                        <h3>Today's Focus</h3>
+                        <ul id="today-tasks-summary" class="summary-list"></ul>
+                    </div>
+                    <div class="card glass">
+                        <h3>Learning Analytics</h3>
+                        <canvas id="analyticsChart"></canvas>
+                    </div>
+                </div>
+                <div class="card glass margin-top">
+                    <h3>Unlocked Badges</h3>
+                    <div class="badges-container" id="badges-row">
+                        <div class="badge"><i class="fa-solid fa-award"></i> Consistency King</div>
+                        <div class="badge"><i class="fa-solid fa-stopwatch"></i> Focus Master</div>
+                        <div class="badge"><i class="fa-solid fa-pips"></i> Pip Pioneer</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="university" class="tab-content">
+                <div class="grid-3col">
+                    <div class="card glass text-center">
+                        <h3>Pomodoro Timer</h3>
+                        <div class="timer-display" id="timer-clock">25:00</div>
+                        <div class="timer-controls">
+                            <button id="timer-start" class="btn btn-primary">Start</button>
+                            <button id="timer-reset" class="btn btn-secondary">Reset</button>
+                        </div>
+                        <div class="margin-top">
+                            <label>Daily Goal: <span id="pomo-done">0</span>/<span id="pomo-goal">4</span> cycles</label>
+                        </div>
+                    </div>
+                    <div class="card glass">
+                        <h3>GPA Calculator</h3>
+                        <div class="form-group">
+                            <input type="text" id="course-name" placeholder="Course Name">
+                            <select id="course-grade">
+                                <option value="4.0">A (4.0)</option>
+                                <option value="3.0">B (3.0)</option>
+                                <option value="2.0">C (2.0)</option>
+                                <option value="1.0">D (1.0)</option>
+                            </select>
+                            <button id="add-course-btn" class="btn btn-primary margin-top btn-full">Add Course</button>
+                        </div>
+                        <div class="gpa-result margin-top">Current GPA: <strong id="gpa-val">0.00</strong></div>
+                    </div>
+                    <div class="card glass">
+                        <h3>Exam Schedule</h3>
+                        <form id="exam-form">
+                            <input type="text" id="exam-subject" placeholder="Subject" required>
+                            <input type="date" id="exam-date" required>
+                            <button class="btn btn-primary margin-top btn-full">Add Exam</button>
+                        </form>
+                        <ul id="exam-list" class="scrollable-list margin-top"></ul>
+                    </div>
+                </div>
+                <div class="card glass margin-top">
+                    <h3>Assignment Tracker</h3>
+                    <form id="assignment-form" class="flex-form">
+                        <input type="text" id="assign-title" placeholder="Assignment Title" required>
+                        <input type="date" id="assign-due" required>
+                        <button class="btn btn-primary">Add</button>
+                    </form>
+                    <ul id="assignment-list" class="margin-top rows-list"></ul>
+                </div>
+            </section>
+
+            <section id="forex" class="tab-content">
+                <div class="card glass accent-card">
+                    <h3><i class="fa-solid fa-bolt"></i> 40-Lesson Forex Catch-Up Planner</h3>
+                    <p class="subtext">Select a metric to see velocity required to clear the remaining course backlog:</p>
+                    <div class="grid-3col schedule-options margin-top">
+                        <div class="speed-card" onclick="setForexPace(2)"><strong>2 / day</strong> <span>Finish in 20 days</span></div>
+                        <div class="speed-card" onclick="setForexPace(3)"><strong>3 / day</strong> <span>Finish in 14 days</span></div>
+                        <div class="speed-card" onclick="setForexPace(4)"><strong>4 / day</strong> <span>Finish in 10 days</span></div>
+                    </div>
+                    <div class="progress-container margin-top">
+                        <div class="progress-labels">
+                            <span>Progress (<span id="forex-completed-count">0</span>/40 lessons)</span>
+                            <span id="forex-pct">0%</span>
+                        </div>
+                        <div class="progress-bar"><div id="forex-bar" class="progress-fill" style="width: 0%"></div></div>
+                    </div>
+                    <div class="flex-form margin-top">
+                        <button class="btn btn-secondary" onclick="adjustForex(-1)">- Remove 1 Lesson</button>
+                        <button class="btn btn-primary" onclick="adjustForex(1)">+ Complete 1 Lesson</button>
+                    </div>
+                </div>
+                <div class="grid-2x2 margin-top">
+                    <div class="card glass">
+                        <h3>Trading Psychology & Journal</h3>
+                        <textarea id="forex-journal" placeholder="Log your trades or psychological insights here..."></textarea>
+                        <button id="save-forex-notes" class="btn btn-primary margin-top">Save Log</button>
+                    </div>
+                    <div class="card glass">
+                        <h3>Economic Calendar Widget</h3>
+                        <div class="widget-placeholder">
+                            <i class="fa-solid fa-calendar-minus fa-2x"></i>
+                            <p>Live Economic Events integration placeholder.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="video-editing" class="tab-content">
+                <div class="grid-2x2">
+                    <div class="card glass">
+                        <h3>Skill Progress Tracker</h3>
+                        <div class="skill-row"><span>Color Grading</span><input type="range" min="0" max="100" class="skill-slider" data-skill="color"></div>
+                        <div class="skill-row"><span>Sound Design</span><input type="range" min="0" max="100" class="skill-slider" data-skill="sound"></div>
+                        <div class="skill-row"><span>Pacing/Cutting</span><input type="range" min="0" max="100" class="skill-slider" data-skill="pacing"></div>
+                    </div>
+                    <div class="card glass">
+                        <h3>Weekly Practice Challenges</h3>
+                        <ul class="static-list">
+                            <li><i class="fa-solid fa-clapperboard"></i> Cut a high-energy 30s TikTok reel.</li>
+                            <li><i class="fa-solid fa-wand-magic-sparkles"></i> Match sound assets to a cinematic scene.</li>
+                            <li><i class="fa-solid fa-droplet"></i> Color grade a flat LOG sequence.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="card glass margin-top">
+                    <h3>Mock Portfolio Links</h3>
+                    <form id="portfolio-form" class="flex-form">
+                        <input type="text" id="project-title" placeholder="Project Name" required>
+                        <input type="url" id="project-url" placeholder="Video Link" required>
+                        <button class="btn btn-primary">Add Project</button>
+                    </form>
+                    <ul id="portfolio-list" class="rows-list margin-top"></ul>
+                </div>
+            </section>
+
+            <section id="planner" class="tab-content">
+                <div class="grid-2x2">
+                    <div class="card glass">
+                        <h3>Habit Tracker</h3>
+                        <div id="habit-container"></div>
+                    </div>
+                    <div class="card glass">
+                        <h3>Master To-Do List</h3>
+                        <form id="todo-form" class="flex-form">
+                            <input type="text" id="todo-input" placeholder="New task..." required>
+                            <button class="btn btn-primary"><i class="fa-solid fa-plus"></i></button>
+                        </form>
+                        <ul id="todo-list" class="rows-list margin-top"></ul>
+                    </div>
+                </div>
+                <div class="grid-3col margin-top">
+                    <div class="card glass">
+                        <h3>Daily Planning Notes</h3>
+                        <textarea id="daily-plan-notes" placeholder="Notes for today..."></textarea>
+                    </div>
+                    <div class="card glass">
+                        <h3>Weekly Targets</h3>
+                        <textarea id="weekly-targets" placeholder="Goals for this week..."></textarea>
+                    </div>
+                    <div class="card glass">
+                        <h3>Monthly Blueprints</h3>
+                        <textarea id="monthly-targets" placeholder="Longer term milestones..."></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section id="extra" class="tab-content">
+                <div class="grid-2x2">
+                    <div class="card glass">
+                        <h3>Quick Links & Resources</h3>
+                        <ul class="static-list">
+                            <li><a href="https://tradingview.com" target="_blank" style="color:var(--primary);"><i class="fa-solid fa-chart-area"></i> TradingView Charts</a></li>
+                            <li><a href="https://babypips.com" target="_blank" style="color:var(--primary);"><i class="fa-solid fa-graduation-cap"></i> BabyPips School</a></li>
+                        </ul>
+                    </div>
+                    <div class="card glass">
+                        <h3>Quick Notes Pad</h3>
+                        <textarea id="scratchpad" style="height: 150px;" placeholder="Persistent scratchpad..."></textarea>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>// --- Authentication & Verification State Engine ---
+let isSignUpMode = true;
+
+const authScreen = document.getElementById('auth-screen');
+const authForm = document.getElementById('auth-form');
+const authTitle = document.getElementById('auth-title');
+const authSubtitle = document.getElementById('auth-subtitle');
+const authSubmitBtn = document.getElementById('auth-submit-btn');
+const authToggleLink = document.getElementById('auth-toggle-link');
+const authSwitchText = document.getElementById('auth-switch-text');
+
+// Toggle between Sign Up and Log In view state smoothly
+authToggleLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    isSignUpMode = !isSignUpMode;
+    
+    if (isSignUpMode) {
+        authTitle.textContent = "Welcome to B Pulse";
+        authSubtitle.textContent = "Create an account to start tracking your productivity.";
+        authSubmitBtn.textContent = "Sign Up";
+        authSwitchText.textContent = "Already have an account?";
+        authToggleLink.textContent = "Log In";
+    } else {
+        authTitle.textContent = "Welcome Back";
+        authSubtitle.textContent = "Log in to retrieve your cloud save profile.";
+        authSubmitBtn.textContent = "Log In";
+        authSwitchText.textContent = "New to B Pulse?";
+        authToggleLink.textContent = "Sign Up";
+    }
+});
+
+// Capture submission pipeline
+authForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('auth-email').value;
+    const password = document.getElementById('auth-password').value;
+
+    if (isSignUpMode) {
+        // 1. Process local/cloud user generation simulation
+        showToast("✨ Registration Successful!");
+        
+        // 2. Fire immediate automated webhook alert to your personal email
+        sendEmailNotification(email);
+        
+        // 3. Reveal the dashboard interface
+        authScreen.style.display = 'none';
+    } else {
+        // Handle normal account entry
+        showToast("👋 Welcome back to your workspace!");
+        authScreen.style.display = 'none';
+    }
+});
+
+// API integration mapping payload directly to your personal mailbox
+function sendEmailNotification(newUserEmail) {
+    // Inject EmailJS initialization script block onto head if not present
+    if (!window.emailjs) {
+        let script = document.createElement('script');
+        script.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js";
+        document.head.appendChild(script);
+        
+        script.onload = () => {
+            // Replace with your real EmailJS user public security key initialization token
+            emailjs.init("gy7xemW9V-ujIXp2Q");
+            executeEmailSend(newUserEmail);
+        };
+    } else {
+        executeEmailSend(newUserEmail);
+    }
+}
+
+function executeEmailSend(newUserEmail) {
+    const serviceID = "1232005Ba@";  // From EmailJS profile dashboard
+    const templateID = "7ki32js"; // From EmailJS templates configuration panel
+    
+    const templateParams = {
+        to_name: "Admin",
+        message: `Alert! A new user just registered an account on B Pulse: ${newUserEmail}`,
+        user_email: newUserEmail
+    };
+
+    emailjs.send(serviceID, templateID, templateParams)
+        .then(() => {
+            console.log("Email dispatch notification forwarded onto destination server.");
+        }, (err) => {
+            console.error("Transmission failed structural parsing verification:", err);
+        });
+}
+        let store = {
+            theme: 'dark', streak: 5, score: 75, forexLessons: 0, forexNotes: '',
+            courses: [], exams: [], assignments: [], todos: [],
+            habits: [
+                { id: 1, name: 'Check Economic Calendar', done: false },
+                { id: 2, name: 'Edit Video 15 Mins', done: false },
+                { id: 3, name: 'Complete Uni Readings', done: false }
+            ],
+            skills: { color: 40, sound: 30, pacing: 65 }, portfolio: [], scratchpad: '',
+            "daily-plan-notes": '', "weekly-targets": '', "monthly-targets": ''
+        };
+
+        if(localStorage.getItem('student_dashboard_data')) {
+            try { store = JSON.parse(localStorage.getItem('student_dashboard_data')); } catch(e){}
+        }
+
+        function saveData() {
+            localStorage.setItem('student_dashboard_data', JSON.stringify(store));
+            renderAll();
+        }
+
+        // Navigation Setup
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                navButtons.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(t => t.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Theme Configuration
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            store.theme = newTheme;
+            saveData();
+        });
+
+        // Pomodoro Clock Logic
+        let timerInterval, timerTime = 1500, timerRunning = false;
+        const clockDisplay = document.getElementById('timer-clock');
+
+        function updateClockDisplay() {
+            let mins = Math.floor(timerTime / 60), secs = timerTime % 60;
+            clockDisplay.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        document.getElementById('timer-start').addEventListener('click', (e) => {
+            if(!timerRunning) {
+                timerRunning = true; e.target.textContent = "Pause";
+                timerInterval = setInterval(() => {
+                    timerTime--; updateClockDisplay();
+                    if(timerTime <= 0) {
+                        clearInterval(timerInterval); timerRunning = false; timerTime = 1500;
+                        e.target.textContent = "Start"; showToast("🏆 Session Completed!");
+                        document.getElementById('pomo-done').textContent = parseInt(document.getElementById('pomo-done').textContent) + 1;
+                        store.score += 10; saveData();
+                    }
+                }, 1000);
+            } else {
+                clearInterval(timerInterval); timerRunning = false; e.target.textContent = "Start";
+            }
+        });
+        document.getElementById('timer-reset').addEventListener('click', () => {
+            clearInterval(timerInterval); timerRunning = false; timerTime = 1500; updateClockDisplay();
+            document.getElementById('timer-start').textContent = "Start";
+        });
+
+        // Forex Calculation Systems
+        window.setForexPace = function(videosPerDay) {
+            let completionDays = Math.ceil((40 - store.forexLessons) / videosPerDay);
+            showToast(`🎯 Clearing backlog will take roughly ${completionDays < 0 ? 0 : completionDays} days.`);
+        }
+        window.adjustForex = function(amount) {
+            store.forexLessons += amount;
+            if(store.forexLessons < 0) store.forexLessons = 0;
+            if(store.forexLessons > 40) store.forexLessons = 40;
+            saveData();
+        }
+
+        // Form Submit Listeners
+        document.getElementById('add-course-btn').addEventListener('click', () => {
+            const name = document.getElementById('course-name').value;
+            const grade = parseFloat(document.getElementById('course-grade').value);
+            if(name) { store.courses.push({ name, grade }); document.getElementById('course-name').value = ''; saveData(); }
+        });
+        document.getElementById('exam-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            store.exams.push({ subject: document.getElementById('exam-subject').value, date: document.getElementById('exam-date').value });
+            e.target.reset(); saveData();
+        });
+        document.getElementById('assignment-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            store.assignments.push({ title: document.getElementById('assign-title').value, due: document.getElementById('assign-due').value });
+            e.target.reset(); saveData();
+        });
+        document.getElementById('todo-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            store.todos.push({ text: document.getElementById('todo-input').value, done: false });
+            e.target.reset(); saveData();
+        });
+        document.getElementById('portfolio-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            store.portfolio.push({ title: document.getElementById('project-title').value, url: document.getElementById('project-url').value });
+            e.target.reset(); saveData();
+        });
+        document.getElementById('save-forex-notes').addEventListener('click', () => {
+            store.forexNotes = document.getElementById('forex-journal').value; showToast("Journal saved!"); saveData();
+        });
+
+        // Auto Save Inputs Handler
+        ['scratchpad', 'daily-plan-notes', 'weekly-targets', 'monthly-targets'].forEach(id => {
+            document.getElementById(id).addEventListener('input', (e) => { store[id] = e.target.value; localStorage.setItem('student_dashboard_data', JSON.stringify(store)); });
+        });
+
+        window.deleteItem = function(key, index) { store[key].splice(index, 1); saveData(); };
+        window.toggleTodo = function(index) { store.todos[index].done = !store.todos[index].done; saveData(); };
+        window.toggleHabit = function(index) { store.habits[index].done = !store.habits[index].done; saveData(); };
+
+        document.body.addEventListener('input', (e) => {
+            if(e.target.classList.contains('skill-slider')) { store.skills[e.target.dataset.skill] = parseInt(e.target.value); localStorage.setItem('student_dashboard_data', JSON.stringify(store)); }
+        });
+
+        function showToast(msg) {
+            const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 3000);
+        }
+
+        function renderAll() {
+            document.documentElement.setAttribute('data-theme', store.theme);
+            document.getElementById('streak-count').textContent = store.streak;
+            document.getElementById('prod-score').textContent = store.score;
+            document.getElementById('forex-completed-count').textContent = store.forexLessons;
+            let p = Math.round((store.forexLessons / 40) * 100);
+            document.getElementById('forex-pct').textContent = p + "%";
+            document.getElementById('forex-bar').style.width = p + "%";
+            document.getElementById('forex-journal').value = store.forexNotes || '';
+
+            let total = store.courses.reduce((sum, c) => sum + c.grade, 0);
+            document.getElementById('gpa-val').textContent = store.courses.length ? (total / store.courses.length).toFixed(2) : "0.00";
+
+            document.getElementById('exam-list').innerHTML = store.exams.map(i => `<li><strong>${i.subject}</strong> <span class="subtext">${i.date}</span></li>`).join('');
+            document.getElementById('assignment-list').innerHTML = store.assignments.map((i,x) => `<li><span>${i.title} (${i.due})</span> <button class="btn btn-secondary" onclick="deleteItem('assignments', ${x})">✕</button></li>`).join('');
+            document.getElementById('portfolio-list').innerHTML = store.portfolio.map((i,x) => `<li><a href="${i.url}" target="_blank" style="color:var(--accent);">${i.title}</a> <button class="btn btn-secondary" onclick="deleteItem('portfolio', ${x})">✕</button></li>`).join('');
+            document.getElementById('todo-list').innerHTML = store.todos.map((i,x) => `<li><span style="${i.done?'text-decoration:line-through;opacity:0.5;':''}" onclick="toggleTodo(${x})">${i.text}</span> <button class="btn btn-secondary" onclick="deleteItem('todos', ${x})">✕</button></li>`).join('');
+            document.getElementById('habit-container').innerHTML = store.habits.map((h,x) => `<div class="habit-item"><span>${h.name}</span><input type="checkbox" ${h.done?'checked':''} onchange="toggleHabit(${x})" style="width:auto;margin:0;"></div>`).join('');
+            
+            let tSummary = store.todos.filter(t => !t.done).map(t => `<li><i class="fa-solid fa-circle-notch"></i> ${t.text}</li>`).slice(0,3).join('');
+            document.getElementById('today-tasks-summary').innerHTML = tSummary || "<li><i class='fa-solid fa-check'></i> All goals cleared!</li>";
+
+            ['scratchpad', 'daily-plan-notes', 'weekly-targets', 'monthly-targets'].forEach(id => { document.getElementById(id).value = store[id] || ''; });
+            Object.keys(store.skills).forEach(s => { const el = document.querySelector(`[data-skill="${s}"]`); if(el) el.value = store.skills[s]; });
+        }
+
+        // Initialize Analytics Chart
+        let ctx = document.getElementById('analyticsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: { labels: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], datasets: [{ data: [3, 4.5, 2, 6, 5, 3.5, 5], borderColor: '#6366f1', tension: 0.3, fill: false }] },
+            options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } }
+        });
+
+        renderAll();
+        updateClockDisplay();
+    </script>
+</body>
+</html>
